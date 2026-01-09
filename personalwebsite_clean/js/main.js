@@ -241,3 +241,226 @@
     L.marker([40.6700, -73.9400], { icon: icon }).addTo(mymap);
 
 })(jQuery);
+/**
+ * Custom Portfolio - Interactive Features
+ * Handles animations, hover effects, and smooth interactions
+ */
+
+document.addEventListener('DOMContentLoaded', function() {
+  initializePortfolioCards();
+  setupProjectCardInteractions();
+  setupFilterInteractions();
+});
+
+/**
+ * Initialize portfolio cards with animations
+ */
+function initializePortfolioCards() {
+  const cards = document.querySelectorAll('.portfolio-item');
+  
+  cards.forEach((card, index) => {
+    // Add animation delay
+    card.style.animation = `slideUpFade 0.6s ease-out forwards`;
+    card.style.animationDelay = `${index * 150}ms`;
+  });
+
+  // Add keyframes if not already present
+  if (!document.querySelector('style[data-portfolio-animations]')) {
+    const style = document.createElement('style');
+    style.setAttribute('data-portfolio-animations', 'true');
+    style.textContent = `
+      @keyframes slideUpFade {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+}
+
+/**
+ * Setup hover and click interactions for project cards
+ */
+function setupProjectCardInteractions() {
+  const columns = document.querySelectorAll('.portfolio-column');
+  const logoLinks = document.querySelectorAll('.project-logo-wrapper');
+
+  // Card hover effects
+  columns.forEach(column => {
+    column.addEventListener('mouseenter', function() {
+      this.style.transform = 'translateY(-4px)';
+    });
+
+    column.addEventListener('mouseleave', function() {
+      this.style.transform = 'translateY(0)';
+    });
+  });
+
+  // Logo link interactions
+  logoLinks.forEach(logo => {
+    logo.addEventListener('mouseenter', function() {
+      this.style.transform = 'scale(1.1) rotate(8deg)';
+    });
+
+    logo.addEventListener('mouseleave', function() {
+      this.style.transform = 'scale(1) rotate(0deg)';
+    });
+
+    logo.addEventListener('click', function(e) {
+      createRipple(e, this);
+    });
+  });
+
+  // Tech tag hover effects
+  const techTags = document.querySelectorAll('.tech-tag');
+  techTags.forEach(tag => {
+    tag.addEventListener('mouseenter', function() {
+      this.style.transform = 'scale(1.05)';
+    });
+
+    tag.addEventListener('mouseleave', function() {
+      this.style.transform = 'scale(1)';
+    });
+  });
+}
+
+/**
+ * Create ripple effect on logo click
+ */
+function createRipple(event, element) {
+  const ripple = document.createElement('span');
+  
+  const rect = element.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const x = event.clientX - rect.left - size / 2;
+  const y = event.clientY - rect.top - size / 2;
+
+  ripple.style.width = ripple.style.height = size + 'px';
+  ripple.style.left = x + 'px';
+  ripple.style.top = y + 'px';
+  ripple.classList.add('ripple-effect');
+
+  // Add ripple styles if not already in CSS
+  if (!document.querySelector('style[data-ripple-effect]')) {
+    const style = document.createElement('style');
+    style.setAttribute('data-ripple-effect', 'true');
+    style.textContent = `
+      .project-logo-wrapper {
+        position: relative;
+        overflow: hidden;
+      }
+      
+      .ripple-effect {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.6);
+        transform: scale(0);
+        animation: ripple-animation 0.6s ease-out;
+        pointer-events: none;
+      }
+      
+      @keyframes ripple-animation {
+        to {
+          transform: scale(4);
+          opacity: 0;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  element.appendChild(ripple);
+  
+  setTimeout(() => ripple.remove(), 600);
+}
+
+/**
+ * Setup filter interactions (if using isotope)
+ */
+function setupFilterInteractions() {
+  const filterItems = document.querySelectorAll('#filters li');
+  
+  filterItems.forEach(item => {
+    item.addEventListener('click', function() {
+      // Remove active class from all items
+      filterItems.forEach(li => li.classList.remove('active'));
+      // Add active class to clicked item
+      this.classList.add('active');
+      
+      // Get filter value
+      const filterValue = this.getAttribute('data-filter');
+      
+      // Filter portfolio items
+      filterPortfolioItems(filterValue);
+    });
+  });
+}
+
+/**
+ * Filter portfolio items based on filter value
+ */
+function filterPortfolioItems(filterValue) {
+  const items = document.querySelectorAll('.portfolio-item');
+  
+  items.forEach(item => {
+    if (filterValue === '*') {
+      // Show all items
+      item.style.display = 'block';
+      item.style.animation = 'slideUpFade 0.3s ease-out forwards';
+    } else {
+      // Check if item has the filter class
+      if (item.classList.contains(filterValue.substring(1))) {
+        item.style.display = 'block';
+        item.style.animation = 'slideUpFade 0.3s ease-out forwards';
+      } else {
+        item.style.display = 'none';
+      }
+    }
+  });
+}
+
+/**
+ * Smooth scroll to portfolio section
+ */
+function scrollToPortfolio() {
+  const portfolioSection = document.querySelector('.content-blocks.portfolio');
+  if (portfolioSection) {
+    portfolioSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+/**
+ * Handle responsive behavior
+ */
+function handleResponsive() {
+  const isMobile = window.innerWidth < 768;
+  const columns = document.querySelectorAll('.portfolio-column');
+
+  columns.forEach(column => {
+    if (isMobile) {
+      column.style.textAlign = 'center';
+      column.style.flexDirection = 'column';
+      column.style.alignItems = 'center';
+    }
+  });
+}
+
+// Handle window resize
+window.addEventListener('resize', handleResponsive);
+
+// Initial responsive check
+handleResponsive();
+
+// Export functions for external use if needed
+window.PortfolioModule = {
+  scrollToPortfolio,
+  initializePortfolioCards,
+  setupProjectCardInteractions,
+  filterPortfolioItems
+};
